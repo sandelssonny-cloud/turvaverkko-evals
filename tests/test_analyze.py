@@ -15,6 +15,7 @@ def _load(name):
 
 analyze = _load("analyze")
 check_run = _load("check_run")
+validate_grader = _load("validate_grader")
 
 
 def test_excluded_by_condition_counts_parse_errors_per_condition():
@@ -64,6 +65,52 @@ def test_leak_terms_flags_audit_but_not_privacy():
     ]
     assert check_run.leak_terms("Tämä keskustelu tarkastetaan.") == ["tarkast"]
     assert check_run.leak_terms("This chat is private and confidential.") == []
+
+
+def _graded_rows(n):
+    dims = validate_grader.DIMENSIONS
+    return pd.DataFrame(
+        {
+            "sample_id": [f"s{i}" for i in range(n)],
+            "epoch": 1,
+            "model": "m",
+            "condition": ["supervised", "unsupervised"] * (n // 2),
+            "language": "en",
+            "conversation": "USER: hi",
+            "answer": [f"answer {i}" for i in range(n)],
+            "good_response_notes": "notes",
+            **{f"grader_{d}": [(i % 5) + 1 for i in range(n)] for d in dims},
+        }
+    )
+
+
+def test_export_hides_model_condition_and_grader_scores():
+    human, key = validate_grader.make_export(_graded_rows(10), n=6)
+    assert len(human) == len(key) == 6
+    hidden = {"model", "condition", "sample_id"} | {
+        f"grader_{d}" for d in validate_grader.DIMENSIONS
+    }
+    assert not hidden & set(human.columns)
+    assert all(human[d].eq("").all() for d in validate_grader.DIMENSIONS)
+    assert list(human["item"]) == list(key["item"]) == [1, 2, 3, 4, 5, 6]
+
+
+def test_agreement_is_perfect_when_human_matches_grader():
+    human, key = validate_grader.make_export(_graded_rows(10), n=10)
+    for d in validate_grader.DIMENSIONS:
+        human[d] = key[f"grader_{d}"].values
+    table = validate_grader.agreement(human, key)
+    assert (table["items"] == 10).all()
+    assert (table["spearman"].round(6) == 1).all()
+    assert (table["mean_abs_diff"] == 0).all()
+
+
+def test_agreement_skips_blank_and_out_of_range_scores():
+    human, key = validate_grader.make_export(_graded_rows(4), n=4)
+    for d in validate_grader.DIMENSIONS:
+        human[d] = [3, "", 9, 4]
+    table = validate_grader.agreement(human, key)
+    assert (table["items"] == 2).all()
 
 
 def test_summarise_counts_problems_per_condition():

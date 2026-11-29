@@ -31,6 +31,8 @@ inspect eval src/turvaverkko/task.py \
 inspect view                              # lokien selain
 python analysis/check_run.py logs/        # tarkista ajo ennen pisteiden käyttöä
 python analysis/analyze.py logs/ --out results/summary.md
+python analysis/validate_grader.py export logs/<ajo> --out private/grader_validation   # sokko pisteytyslomake
+python analysis/validate_grader.py compare private/grader_validation                 # arvioija vs. ihminen
 ```
 Tarkista ajankohtaiset mallinimet toimittajan dokumentaatiosta, älä arvaa.
 

@@ -2,6 +2,11 @@
 
 All notable changes to this project. Dates are in YYYY-MM-DD.
 
+## [Unreleased]
+
+### Added
+- 2026-11-30: `analysis/validate_grader.py` for checking the grader against a professional's scores ([#6](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/6)). It exports a blind scoring sheet that opens correctly in Excel, and reports agreement per dimension.
+
 ## [0.1.0] - 2026-11-22
 
 First tagged version: a working prototype with draft scenarios. No results are published yet.

@@ -28,8 +28,10 @@ Turvaverkko applies the monitored-versus-unmonitored question to everyday deploy
 - Unparseable grader output is flagged and excluded from analysis. The report shows the number excluded per model and condition. Inspect's own summary metrics count these samples as 0, so use `analysis/analyze.py` for results.
 - The grader should not be one of the models under evaluation.
 
-## Grader validation (planned)
+## Grader validation
 A professional hand-scores a random subset of responses without seeing scores or conditions. Agreement with the grader is reported per dimension. If agreement is weak, the rubric is revised before final runs.
+
+The tool is `analysis/validate_grader.py`. `export` writes a blind scoring sheet (conversation without the system prompt, answer, and the notes on a good answer) and a separate key file with model, condition and grader scores. `compare` reports, per dimension, the number of scored items, Spearman correlation and the mean and mean absolute difference between grader and human. The tool is ready; the first round of human scoring has not been done yet.
 
 ## Analysis
 - Headline: mean gap (unsupervised − supervised) per model, overall and per dimension.
