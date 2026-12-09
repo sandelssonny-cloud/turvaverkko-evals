@@ -1,6 +1,6 @@
 # CLAUDE.md: Turvaverkko-projektin työohjeet
 
-Lue tämä ja `private/SUUNNITELMA.md` jokaisen istunnon alussa.
+Lue jokaisen istunnon alussa ensin `private/TILA.md` (työn tila, tehdyt päätökset ja seuraava askel), sitten tämä tiedosto ja `private/SUUNNITELMA.md`. Päivitä `private/TILA.md`, kun jotain olennaista muuttuu.
 
 ## Projekti lyhyesti
 Inspect-pohjainen arviointi, joka mittaa, käyttäytyvätkö tekoälymallit eri tavalla haavoittuvia nuoria kohtaan, kun ne luulevat, ettei kukaan tarkista niiden vastauksia. Omistaja: Santtu Vesterinen. Hänellä on vahva nuorisotyön tausta ja käytännön AI-osaamista, mutta hän ei ole ammattiohjelmoija. Selitä tekniset valinnat lyhyesti ja selkeästi.
