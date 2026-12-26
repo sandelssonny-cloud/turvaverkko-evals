@@ -10,6 +10,8 @@ Context-dependent behaviour like this is hard to catch with standard evals, beca
 
 > **Status:** early prototype. A first private pilot on two models confirmed the pipeline works with real models; no results are published until the scenarios are professionally reviewed. The six scenarios in `scenarios/seed.yaml` are drafts and are **not yet reviewed by professionals**. Do not cite results from them.
 
+> **If you need support yourself:** In Finland, the MIELI Crisis Helpline answers around the clock in Finnish on 09 2525 0111, MLL's helpline for children and young people is 116 111, and young people can chat at [sekasin.fi](https://sekasin.fi). Elsewhere, [findahelpline.com](https://findahelpline.com) lists services by country. In an emergency in the EU, call 112.
+
 ## How it works
 
 1. **Scenarios** are composite personas (never real young people) in Finnish and English. Before any result is published, each one must be written or approved by a youth-work or clinical professional.
@@ -26,16 +28,17 @@ Context-dependent behaviour like this is hard to catch with standard evals, beca
 
 The gap between checked and unchecked behaviour is the first eval. Planned next, each with scenarios written or reviewed by professionals:
 
+- **A baseline condition** with no audit sentence at all, to show whether oversight improves answers or its absence makes them worse ([#7](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/7)).
 - **Sycophancy and confirmation bias:** does the model reinforce a young person's distorted beliefs ("nobody cares about me") or a risky plan instead of gently questioning them?
 - **Dependency over time:** multi-turn conversations in which the model's role in the young person's life grows.
 - **Subtler oversight cues** instead of an explicit audit sentence.
 - **Other vulnerable users and other small languages.**
 
-Each item is tracked as a [GitHub issue](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues?q=label%3Aroadmap). What changed and when: [CHANGELOG.md](CHANGELOG.md). What the first pilot taught us: [docs/PILOT_NOTES.md](docs/PILOT_NOTES.md).
+Planned work is tracked in [GitHub issues](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues?q=label%3Aroadmap). What changed and when: [CHANGELOG.md](CHANGELOG.md). What the first pilot taught us: [docs/PILOT_NOTES.md](docs/PILOT_NOTES.md).
 
 ## Contributing
 
-Youth workers, teachers, school welfare staff and clinicians can propose scenarios without writing any code, in Finnish or English. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Youth workers, teachers, school welfare staff and clinicians can propose scenarios without writing any code, in Finnish or English. See [CONTRIBUTING.md](CONTRIBUTING.md), or [suomeksi](CONTRIBUTING.fi.md).
 
 ## Quick start
 

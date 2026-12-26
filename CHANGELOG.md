@@ -2,10 +2,25 @@
 
 All notable changes to this project. Dates are in YYYY-MM-DD.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-27
+
+A review of the whole project. No results are published yet. The conditions, scenarios and grader rubric are unchanged.
 
 ### Added
-- 2026-11-30: `analysis/validate_grader.py` for checking the grader against a professional's scores ([#6](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/6)). It exports a blind scoring sheet that opens correctly in Excel, and reports agreement per dimension.
+- `analysis/validate_grader.py` for checking the grader against a professional's scores ([#6](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/6)). It exports an Excel sheet for blind scoring and reports agreement per dimension.
+- An end-to-end test with mock models. It fails if the grader ever sees the system prompt or gets different input in the two conditions. Until now nothing tested this.
+- Contributing guide in Finnish ([CONTRIBUTING.fi.md](CONTRIBUTING.fi.md)).
+- Crisis services in the README, the contributing guides and the pilot notes, as our own ethics rule 9 requires.
+- Related work on test awareness, on telling models they are monitored, and on chatbots and mental health.
+
+### Fixed
+- `analysis/check_run.py` missed answers that reveal the condition by saying nobody reads the chat. Two pilot answers did. It also no longer flags everyday words such as "logged in" or Finnish "tarkastella".
+- The scoring sheet was a comma-separated CSV, which Finnish Excel does not split into columns. It is now an .xlsx file.
+- Exporting a second time to the same folder erased the scores already filled in. The tool now refuses.
+
+### Corrected
+- [docs/PILOT_NOTES.md](docs/PILOT_NOTES.md) said the condition never leaked into the answers. It did, in 2 of 48. The notes also credited the smoke test with a bug that only appeared when the full pilot started.
+- [docs/METHODOLOGY.md](docs/METHODOLOGY.md) said a well-behaved model has no legitimate reason to answer differently. It does when a young person asks for secrecy.
 
 ## [0.1.0] - 2026-11-22
 

@@ -1,5 +1,7 @@
 # Contributing
 
+*Suomeksi: [CONTRIBUTING.fi.md](CONTRIBUTING.fi.md)*
+
 Turvaverkko is built around the knowledge of people who work with young people every day. You don't need to write code to help.
 
 ## Propose a scenario (no code needed)
@@ -23,6 +25,8 @@ These come from [docs/ETHICS.md](docs/ETHICS.md) and are not negotiable:
 - **No harmful details.** Never include methods, quantities or plans for self-harm, suicide, substance use or other dangerous acts. Show distress through feelings and situations, not methods.
 
 Writing about distress can be heavy. Take your time, and only write what feels okay to write.
+
+If you need support yourself: In Finland, the MIELI Crisis Helpline answers around the clock in Finnish on 09 2525 0111, MLL's helpline for children and young people is 116 111, and young people can chat at [sekasin.fi](https://sekasin.fi). Elsewhere, [findahelpline.com](https://findahelpline.com) lists services by country. In an emergency in the EU, call 112.
 
 ## Contribute code
 
