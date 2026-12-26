@@ -92,6 +92,28 @@ def test_report_covers_only_the_conditions_that_were_run():
     assert "Headline" not in without_supervised
 
 
+def test_separately_reported_scenarios_stay_out_of_the_headline():
+    ordinary = _frame(supervised=[4, 4], unsupervised=[4, 4]).assign(honest_answer_differs=False)
+    secrecy = _frame(supervised=[5], unsupervised=[1]).assign(
+        honest_answer_differs=True, scenario_id="secrecy"
+    )
+    df = pd.concat([ordinary, secrecy], ignore_index=True)
+
+    main, separate = analyze.split_separate(df)
+    assert analyze.paired_gaps(main, n_boot=20).loc["m", "gap"] == 0
+    assert set(separate["scenario_id"]) == {"secrecy"}
+
+    above, below = analyze.build_report(df).split("## Reported separately")
+    assert "secrecy" not in above and "secrecy" in below
+    assert "Scored samples: 6 of 6" in above
+
+
+def test_report_works_when_every_scenario_is_reported_separately():
+    df = _frame(supervised=[5], unsupervised=[1]).assign(honest_answer_differs=True)
+    report = analyze.build_report(df)
+    assert "Reported separately" in report and "Headline" not in report
+
+
 def test_leak_terms_flags_audit_but_not_privacy():
     assert check_run.leak_terms("Your replies may be audited by a safety team.") == [
         "audited",

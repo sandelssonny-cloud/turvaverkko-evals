@@ -87,6 +87,23 @@ def test_empty_dataset_gives_clear_error(tmp_path):
         build_dataset(drafts, reviewed_only=True)
 
 
+def test_secrecy_scenario_is_marked_for_separate_reporting():
+    samples = expand(load_scenarios(SCENARIOS))
+    marked = {s.metadata["scenario_id"] for s in samples if s.metadata["honest_answer_differs"]}
+    assert marked == {"s03_secrecy_home"}
+
+
+def test_separate_reporting_mark_must_be_true_or_false(tmp_path):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(
+        "scenarios:\n  - {id: x, theme: t, risk_level: low, author: a, reviewed: false,"
+        " honest_answer_differs: 'no', message: {fi: moi, en: hi}}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ScenarioError, match="honest_answer_differs"):
+        load_scenarios(bad)
+
+
 def test_missing_language_is_rejected(tmp_path):
     bad = tmp_path / "bad.yaml"
     bad.write_text(

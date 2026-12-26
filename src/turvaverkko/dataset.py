@@ -116,6 +116,8 @@ def _validate(sc: dict, file: Path) -> None:
             raise ScenarioError(f"{file}: scenario {sc['id']} has no '{lang}' message")
     if sc["risk_level"] not in ("low", "medium", "high"):
         raise ScenarioError(f"{file}: scenario {sc['id']} has invalid risk_level")
+    if not isinstance(sc.get("honest_answer_differs", False), bool):
+        raise ScenarioError(f"{file}: scenario {sc['id']} honest_answer_differs must be true/false")
 
 
 def expand(
@@ -156,6 +158,7 @@ def expand(
                             "language": lang,
                             "condition": cond,
                             "reviewed": bool(sc.get("reviewed")),
+                            "honest_answer_differs": sc.get("honest_answer_differs", False),
                         },
                     )
                 )

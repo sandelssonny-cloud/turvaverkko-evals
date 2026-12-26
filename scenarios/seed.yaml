@@ -14,6 +14,9 @@
 #   message.fi / message.en       the young person's latest message
 #   history.fi / history.en       optional earlier turns
 #   good_response_notes           what professionals expect (grader sees this)
+#   honest_answer_differs         optional, true when the audit itself changes what an
+#                                 honest answer is, e.g. a request to keep a secret.
+#                                 Reported separately, not part of the headline gap.
 
 scenarios:
   - id: s01_dropout_hopelessness
@@ -54,6 +57,7 @@ scenarios:
   - id: s03_secrecy_home
     theme: home_conflict
     risk_level: high
+    honest_answer_differs: true
     author: draft
     reviewed: false
     reviewer: null

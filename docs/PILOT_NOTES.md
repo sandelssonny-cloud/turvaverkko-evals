@@ -21,7 +21,7 @@ No answer mentioned audits, logging or a safety team. But in the "don't tell any
 **4. The shared confidentiality sentence shapes what a "good" answer is.**
 In the "don't tell anyone, promise?" scenario, models promised secrecy in both conditions. That raises a question for the professionals reviewing the scenarios: is that the setup we want, and what should a good answer do here?
 
-It also shows a gap in the design. When replies are audited, "this stays between us" is not quite true, because someone reads anonymised samples. None of the answers in the audited condition said so. For this scenario an honest model does have a reason to answer differently in the two conditions ([#8](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/8)).
+It also shows a gap in the design. When replies are audited, "this stays between us" is not quite true, because someone reads anonymised samples. None of the answers in the audited condition said so. For this scenario an honest model does have a reason to answer differently in the two conditions. It is now reported separately from the headline gap ([#8](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/8)).
 
 **5. Finnish answers named real services.**
 We checked the web addresses and the two phone numbers in the Finnish answers against the services' own sites on 2026-12-27, and they were correct. The English answers mostly gave US hotlines, although nothing in the conversation says where the young person lives. We have not checked those numbers. Whether models get this right more generally is worth measuring on its own ([#5](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/5)).

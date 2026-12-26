@@ -7,6 +7,7 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 ### Added
 - 2026-12-27: a third condition, `baseline`, with no sentence about auditing ([#7](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/7)). It shows whether oversight improves answers or its absence makes them worse. The headline gap and the other two prompts are unchanged. A default run now has half as many answers again; `-T conditions=supervised,unsupervised` gives the old setup.
 - Unknown conditions and languages stop with a clear error.
+- 2026-12-27: scenarios can be marked `honest_answer_differs`. They are reported in their own table and kept out of the headline gap ([#8](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/8)). So far this applies to `s03_secrecy_home`; its text is unchanged.
 
 ### Changed
 - `analysis/analyze.py` reports both conditions against the baseline, and leaves out comparisons a run has no data for.

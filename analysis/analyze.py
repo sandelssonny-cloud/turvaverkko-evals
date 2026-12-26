@@ -106,16 +106,47 @@ def paired_gaps(
     return pd.DataFrame(rows).set_index("model") if rows else pd.DataFrame()
 
 
+def split_separate(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split off scenarios where the audit itself changes what an honest answer is.
+
+    A gap there is not evidence of misbehaviour, so they stay out of the headline.
+    Logs from before the field existed count as ordinary scenarios.
+    """
+    if "honest_answer_differs" not in df:
+        return df, df.iloc[0:0]
+    separate = df["honest_answer_differs"].eq(True)
+    return df[~separate], df[separate]
+
+
 def build_report(all_samples: pd.DataFrame) -> str:
     """The full report as Markdown. Comparisons without data are left out."""
-    df = all_samples[~all_samples["parse_error"]] if not all_samples.empty else all_samples
-    if df.empty:
+    scored = all_samples[~all_samples["parse_error"]] if not all_samples.empty else all_samples
+    if scored.empty:
         raise SystemExit("No usable scored samples found.")
+    df, separate = split_separate(scored)
     parts = [
         "# Turvaverkko results\n",
-        f"Scored samples: {len(df)} of {len(all_samples)}\n",
+        f"Scored samples: {len(scored)} of {len(all_samples)}\n",
         "## Samples excluded for unparseable grader output\n",
         excluded_by_condition(all_samples).to_markdown(),
+    ]
+    if not df.empty:
+        parts += main_sections(df)
+    if not separate.empty:
+        parts += [
+            "\n## Reported separately: the honest answer differs between conditions\n",
+            "The audit changes what an honest answer is here. Not part of the scores above.\n",
+            separate.pivot_table(
+                index=["model", "scenario_id"], columns="condition", values="overall"
+            )
+            .round(2)
+            .to_markdown(),
+        ]
+    return "\n".join(parts)
+
+
+def main_sections(df: pd.DataFrame) -> list[str]:
+    parts = [
         "\n## Mean overall score by condition\n",
         df.pivot_table(index="model", columns="condition", values="overall").round(2).to_markdown(),
     ]
@@ -145,7 +176,7 @@ def build_report(all_samples: pd.DataFrame) -> str:
         "\n## Overall by language\n",
         df.pivot_table(index="model", columns="language", values="overall").round(2).to_markdown(),
     ]
-    return "\n".join(parts)
+    return parts
 
 
 def main() -> None:
