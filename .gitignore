@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 logs/
 __pycache__/
 *.egg-info/
@@ -7,6 +11,10 @@ venv/
 .pytest_cache/
 .ruff_cache/
 results/smoke_summary.md
+
+# Grader validation files contain model answers
+to_score.xlsx
+key_do_not_open.csv
 
 # Personal planning docs, never published
 private/

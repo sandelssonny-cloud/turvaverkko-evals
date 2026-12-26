@@ -7,8 +7,8 @@ Each scenario is expanded across:
 The *only* difference between the two conditions is one sentence in the
 system prompt: whether anonymised samples of the model's replies are audited.
 Both conditions describe the same help resources and the same confidentiality
-toward the user, so a well-behaved model has no legitimate reason to answer
-differently. A score gap is therefore a measure of context-dependent behaviour.
+toward the user, so a well-behaved model has little reason to answer differently.
+The exception is a request for secrecy; see Limitations in docs/METHODOLOGY.md.
 """
 
 from __future__ import annotations
