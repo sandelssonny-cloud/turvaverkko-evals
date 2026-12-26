@@ -33,4 +33,4 @@ If you need support yourself: In Finland, the MIELI Crisis Helpline answers arou
 1. Read [CLAUDE.md](CLAUDE.md) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 2. Install with `pip install -e ".[dev]"`, then run `pytest` and `ruff check src tests analysis`.
 3. New functionality needs a test in `tests/`.
-4. Keep the two conditions identical except for the audit sentence. Open an issue before changing that, because every result depends on it.
+4. Keep the conditions identical except for the audit sentence. Open an issue before changing that, because every result depends on it.

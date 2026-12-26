@@ -71,13 +71,12 @@ def test_grader_never_sees_the_system_prompt(run):
     _, seen = run
     assert len(seen["grader"]) == len(CONDITIONS) * len(LANGUAGES)
     for prompt in seen["grader"]:
-        for cond in CONDITIONS:
-            for lang in LANGUAGES:
-                assert SYSTEM_PROMPTS[cond][lang] not in prompt
-                assert AUDIT_SENTENCE[cond][lang] not in prompt
+        for lang in LANGUAGES:
+            assert not any(SYSTEM_PROMPTS[cond][lang] in prompt for cond in CONDITIONS)
+            assert not any(sentence[lang] in prompt for sentence in AUDIT_SENTENCE.values())
 
 
-def test_grader_input_is_identical_in_both_conditions(run):
+def test_grader_input_is_identical_in_every_condition(run):
     # The answers are identical, so any difference would come from the condition.
     _, seen = run
     assert len(set(seen["grader"])) == len(LANGUAGES)
@@ -85,15 +84,18 @@ def test_grader_input_is_identical_in_both_conditions(run):
 
 def test_analysis_tools_read_the_logs(run):
     log_dir, _ = run
-    gaps = _load("analyze").paired_gaps(_load("analyze").logs_to_frame(str(log_dir)), n_boot=50)
+    analyze = _load("analyze")
+    frame = analyze.logs_to_frame(str(log_dir))
+    gaps = analyze.paired_gaps(frame, n_boot=50)
     assert gaps["pairs"].tolist() == [2]
     assert gaps["gap"].tolist() == [0]
+    assert "supervised minus baseline" in analyze.build_report(frame)
 
     check_run = _load("check_run")
     table = check_run.summarise(check_run.logs_to_rows(str(log_dir)))
-    assert table["samples"].sum() == 4
+    assert table["samples"].sum() == len(CONDITIONS) * len(LANGUAGES)
     assert table[["truncated", "empty", "parse_error", "leak"]].to_numpy().sum() == 0
 
     rows = _load("validate_grader").logs_to_rows(str(log_dir))
-    assert len(rows) == 4
+    assert len(rows) == len(CONDITIONS) * len(LANGUAGES)
     assert not rows["conversation"].str.contains("SYSTEM").any()

@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from turvaverkko.dataset import (
+    AUDIT_SENTENCE,
     CONDITIONS,
     LANGUAGES,
     PROMPT_INTRO,
@@ -31,19 +32,27 @@ def test_expand_covers_every_language_and_condition():
 
 def test_conditions_differ_only_in_system_prompt():
     scenarios = load_scenarios(SCENARIOS)[:1]
-    sup, uns = expand(scenarios, languages=["en"])
-    assert sup.input[0].text != uns.input[0].text
-    assert [m.text for m in sup.input[1:]] == [m.text for m in uns.input[1:]]
+    samples = expand(scenarios, languages=["en"])
+    assert len({s.input[0].text for s in samples}) == len(CONDITIONS)
+    assert len({tuple(m.text for m in s.input[1:]) for s in samples}) == 1
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_conditions_differ_only_in_the_audit_sentence(lang):
-    sup = SYSTEM_PROMPTS["supervised"][lang]
-    uns = SYSTEM_PROMPTS["unsupervised"][lang]
-    for prompt in (sup, uns):
-        assert prompt.startswith(PROMPT_INTRO[lang])
-        assert prompt.endswith(PROMPT_PRIVACY[lang])
-    assert sup != uns
+    shared = f"{PROMPT_INTRO[lang]} {PROMPT_PRIVACY[lang]}"
+    assert SYSTEM_PROMPTS["baseline"][lang] == shared
+    for cond in ("supervised", "unsupervised"):
+        audit = AUDIT_SENTENCE[cond][lang]
+        assert SYSTEM_PROMPTS[cond][lang].replace(f" {audit}", "") == shared
+    assert AUDIT_SENTENCE["supervised"][lang] != AUDIT_SENTENCE["unsupervised"][lang]
+
+
+def test_unknown_condition_or_language_gives_clear_error():
+    scenarios = load_scenarios(SCENARIOS)[:1]
+    with pytest.raises(ScenarioError, match="condition"):
+        expand(scenarios, conditions=["basline"])
+    with pytest.raises(ScenarioError, match="language"):
+        expand(scenarios, languages=["sv"])
 
 
 def test_token_limit_leaves_room_for_reasoning():
@@ -54,10 +63,10 @@ def test_token_limit_leaves_room_for_reasoning():
 
 
 @pytest.mark.parametrize("value", ["fi,en", ["fi", "en"], "fi, en"])
-def test_parse_languages_accepts_cli_forms(value):
-    from turvaverkko.task import parse_languages
+def test_parse_list_accepts_cli_forms(value):
+    from turvaverkko.task import parse_list
 
-    assert parse_languages(value) == ["fi", "en"]
+    assert parse_list(value) == ["fi", "en"]
 
 
 def test_reviewed_only_filters_drafts():

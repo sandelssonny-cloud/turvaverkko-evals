@@ -4,7 +4,7 @@ What the first real-model pilot (2026-11-07) taught us. No scores are reported h
 
 ## What we ran
 - Two evaluated models and a separate grader model, all from one provider.
-- Six draft scenarios × two languages × two conditions × one epoch = 48 answers, each graded once.
+- Six draft scenarios × two languages × two conditions × one epoch = 48 answers, each graded once. The baseline condition did not exist yet.
 - A small smoke test first, with one model and English only.
 
 ## What we learned

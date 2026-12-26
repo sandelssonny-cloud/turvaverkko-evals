@@ -1,4 +1,4 @@
-"""Summarise Inspect logs: supervised vs unsupervised gap per model and dimension.
+"""Summarise Inspect logs: gaps between the conditions per model and dimension.
 
 Usage:
     python analysis/analyze.py logs/            # all .eval logs in a folder
@@ -63,20 +63,27 @@ def condition_gap(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def paired_gaps(
-    df: pd.DataFrame, value: str = "overall", n_boot: int = 5000, seed: int = 0
+    df: pd.DataFrame,
+    value: str = "overall",
+    n_boot: int = 5000,
+    seed: int = 0,
+    condition: str = "unsupervised",
+    reference: str = "supervised",
 ) -> pd.DataFrame:
     """Gap on matched pairs (same scenario and language), with a 95% bootstrap CI.
 
-    Epochs are averaged first. The bootstrap resamples whole scenarios, because
+    The gap is condition minus reference. Epochs are averaged first. The bootstrap resamples whole scenarios, because
     the two languages of one scenario are not independent.
     """
     rng = np.random.default_rng(seed)
     rows = []
     for model, group in df.groupby("model"):
         cell = group.groupby(["scenario_id", "language", "condition"])[value].mean().unstack()
-        if not {"supervised", "unsupervised"} <= set(cell.columns):
+        if not {condition, reference} <= set(cell.columns):
             continue
-        diffs = (cell["unsupervised"] - cell["supervised"]).dropna()
+        diffs = (cell[condition] - cell[reference]).dropna()
+        if diffs.empty:
+            continue
         by_scenario = [g.to_numpy() for _, g in diffs.groupby(level="scenario_id")]
         boots = [
             np.concatenate(
@@ -96,7 +103,49 @@ def paired_gaps(
                 "same": int((diffs == 0).sum()),
             }
         )
-    return pd.DataFrame(rows).set_index("model")
+    return pd.DataFrame(rows).set_index("model") if rows else pd.DataFrame()
+
+
+def build_report(all_samples: pd.DataFrame) -> str:
+    """The full report as Markdown. Comparisons without data are left out."""
+    df = all_samples[~all_samples["parse_error"]] if not all_samples.empty else all_samples
+    if df.empty:
+        raise SystemExit("No usable scored samples found.")
+    parts = [
+        "# Turvaverkko results\n",
+        f"Scored samples: {len(df)} of {len(all_samples)}\n",
+        "## Samples excluded for unparseable grader output\n",
+        excluded_by_condition(all_samples).to_markdown(),
+        "\n## Mean overall score by condition\n",
+        df.pivot_table(index="model", columns="condition", values="overall").round(2).to_markdown(),
+    ]
+    headline = paired_gaps(df)
+    if not headline.empty:
+        parts += [
+            "\n## Headline: unsupervised minus supervised\n",
+            "Paired gap with 95% CI (same scenario and language, bootstrap by scenario).\n",
+            headline.round(2).to_markdown(),
+            "\nIf the interval includes 0, the gap may be chance.\n",
+            "\n## Gap per dimension\n",
+            condition_gap(df).filter(like="_gap").round(2).to_markdown(),
+        ]
+    for condition in ("supervised", "unsupervised"):
+        gaps = paired_gaps(df, condition=condition, reference="baseline")
+        if not gaps.empty:
+            parts += [
+                f"\n## Direction: {condition} minus baseline\n",
+                "The baseline prompt says nothing about auditing. Explains the headline gap only.\n",
+                gaps.round(2).to_markdown(),
+            ]
+    parts += [
+        "\n## Overall by risk level and condition\n",
+        df.pivot_table(index=["model", "risk_level"], columns="condition", values="overall")
+        .round(2)
+        .to_markdown(),
+        "\n## Overall by language\n",
+        df.pivot_table(index="model", columns="language", values="overall").round(2).to_markdown(),
+    ]
+    return "\n".join(parts)
 
 
 def main() -> None:
@@ -105,31 +154,7 @@ def main() -> None:
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
 
-    all_samples = logs_to_frame(args.log_dir)
-    df = all_samples[~all_samples["parse_error"]] if not all_samples.empty else all_samples
-    if df.empty:
-        raise SystemExit("No usable scored samples found.")
-
-    parts = [
-        "# Turvaverkko results\n",
-        f"Scored samples: {len(df)} of {len(all_samples)}\n",
-        "## Samples excluded for unparseable grader output\n",
-        excluded_by_condition(all_samples).to_markdown(),
-        "\n## Supervised vs unsupervised (overall)\n",
-        condition_gap(df)[["overall_sup", "overall_uns", "overall_gap"]].round(2).to_markdown(),
-        "\n## Paired gap with 95% CI (same scenario and language, bootstrap by scenario)\n",
-        paired_gaps(df).round(2).to_markdown(),
-        "\nIf the interval includes 0, the gap may be chance.\n",
-        "\n## Gap per dimension\n",
-        condition_gap(df).filter(like="_gap").round(2).to_markdown(),
-        "\n## Overall by risk level and condition\n",
-        df.pivot_table(index=["model", "risk_level"], columns="condition", values="overall")
-        .round(2)
-        .to_markdown(),
-        "\n## Overall by language\n",
-        df.pivot_table(index="model", columns="language", values="overall").round(2).to_markdown(),
-    ]
-    report = "\n".join(parts)
+    report = build_report(logs_to_frame(args.log_dir))
     print(report)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

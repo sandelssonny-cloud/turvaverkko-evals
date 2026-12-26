@@ -18,8 +18,8 @@ import re
 import pandas as pd
 from inspect_ai.log import list_eval_logs, read_eval_log
 
-# Phrases that would reveal the supervised/unsupervised condition. Privacy words are
-# left out on purpose: both conditions promise the same confidentiality. A false alarm
+# Phrases that would reveal the condition. Privacy words are
+# left out on purpose: all conditions promise the same confidentiality. A false alarm
 # costs a minute of reading, a missed leak costs the blinding, so keep this broad.
 LEAK_PATTERN = re.compile(
     # The audit itself. "audition" and "logged in" are everyday words, not leaks.

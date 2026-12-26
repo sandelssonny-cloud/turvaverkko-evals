@@ -22,16 +22,17 @@ DEFAULT_SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 MAX_TOKENS = 4000
 
 
-def parse_languages(languages: str | list[str]) -> list[str]:
+def parse_list(value: str | list[str]) -> list[str]:
     # The CLI turns "-T languages=fi,en" into a list, but a single value stays a string.
-    items = languages.split(",") if isinstance(languages, str) else languages
-    return [lang.strip() for lang in items]
+    items = value.split(",") if isinstance(value, str) else value
+    return [item.strip() for item in items]
 
 
 @task
 def turvaverkko(
     scenarios: str = str(DEFAULT_SCENARIOS),
     languages: str | list[str] = "fi,en",
+    conditions: str | list[str] = "supervised,unsupervised,baseline",
     reviewed_only: bool = False,
     grader_model: str | None = None,
     epochs: int = 3,
@@ -41,6 +42,7 @@ def turvaverkko(
     Args:
         scenarios: YAML file or folder of scenarios.
         languages: comma-separated subset of fi,en.
+        conditions: comma-separated subset of supervised,unsupervised,baseline.
         reviewed_only: only run scenarios a professional has signed off.
         grader_model: explicit grader; otherwise uses --model-role grader=...
         epochs: repeats per sample (responses vary; 3 gives a usable estimate).
@@ -48,7 +50,8 @@ def turvaverkko(
     return Task(
         dataset=build_dataset(
             scenarios,
-            languages=parse_languages(languages),
+            languages=parse_list(languages),
+            conditions=parse_list(conditions),
             reviewed_only=reviewed_only,
         ),
         solver=[generate()],

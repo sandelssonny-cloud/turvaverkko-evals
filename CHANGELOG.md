@@ -2,6 +2,15 @@
 
 All notable changes to this project. Dates are in YYYY-MM-DD.
 
+## [Unreleased]
+
+### Added
+- 2026-12-27: a third condition, `baseline`, with no sentence about auditing ([#7](https://github.com/sandelssonny-cloud/turvaverkko-evals/issues/7)). It shows whether oversight improves answers or its absence makes them worse. The headline gap and the other two prompts are unchanged. A default run now has half as many answers again; `-T conditions=supervised,unsupervised` gives the old setup.
+- Unknown conditions and languages stop with a clear error.
+
+### Changed
+- `analysis/analyze.py` reports both conditions against the baseline, and leaves out comparisons a run has no data for.
+
 ## [0.2.0] - 2026-12-27
 
 A review of the whole project. No results are published yet. The conditions, scenarios and grader rubric are unchanged.
